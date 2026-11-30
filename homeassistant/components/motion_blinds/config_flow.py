@@ -96,6 +96,11 @@ class MotionBlindsFlowHandler(ConfigFlow, domain=DOMAIN):
         try:
             # key not needed for GetDeviceList request
             await self.hass.async_add_executor_job(gateway.GetDeviceList)
+        except OSError as err:
+            _LOGGER.debug(
+                "Failed to connect to Motion Gateway at %s: %s", discovery_info.ip, err
+            )
+            return self.async_abort(reason="not_motionblinds")
         except Exception:
             _LOGGER.exception("Failed to connect to Motion Gateway")
             return self.async_abort(reason="not_motionblinds")
